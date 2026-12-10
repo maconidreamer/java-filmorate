@@ -10,8 +10,6 @@ import ru.yandex.practicum.filmorate.storage.user.UserStorage;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -69,16 +67,14 @@ public class UserService {
     }
 
     public List<User> getCommonFriends(int id, int otherId) {
-        validateUsers(id, otherId);
+        if (id == otherId) {
+            getById(id);
+            throw new ValidationException(
+                    "Идентификаторы пользователей должны различаться"
+            );
+        }
 
-        List<User> friends = userStorage.getFriends(id);
-        Set<Integer> otherFriendIds = userStorage.getFriends(otherId).stream()
-                .map(User::getId)
-                .collect(Collectors.toSet());
-
-        return friends.stream()
-                .filter(friend -> otherFriendIds.contains(friend.getId()))
-                .toList();
+        return userStorage.getCommonFriends(id, otherId);
     }
 
     private void validateUsers(int id, int otherId) {

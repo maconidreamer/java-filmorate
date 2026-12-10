@@ -3,6 +3,7 @@ package ru.yandex.practicum.filmorate.storage.film;
 import org.springframework.stereotype.Component;
 import ru.yandex.practicum.filmorate.model.Film;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -62,5 +63,15 @@ public class InMemoryFilmStorage implements FilmStorage {
         Map<Film, Integer> counts = new LinkedHashMap<>();
         films.forEach((id, film) -> counts.put(film, likes.get(id).size()));
         return counts;
+    }
+
+    @Override
+    public synchronized List<Film> getPopular(int count) {
+        return getLikeCounts().entrySet().stream()
+                .sorted(Map.Entry.<Film, Integer>comparingByValue(Comparator.reverseOrder())
+                        .thenComparingInt(entry -> entry.getKey().getId()))
+                .limit(count)
+                .map(Map.Entry::getKey)
+                .toList();
     }
 }

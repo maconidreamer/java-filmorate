@@ -22,4 +22,6 @@ public interface FilmStorage {
     void removeLike(int id, int userId);
 
     Map<Film, Integer> getLikeCounts();
+
+    List<Film> getPopular(int count);
 }

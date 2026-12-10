@@ -11,7 +11,6 @@ import ru.yandex.practicum.filmorate.storage.user.UserStorage;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 
 @Slf4j
 @Service
@@ -76,12 +75,7 @@ public class FilmService {
             );
         }
 
-        return filmStorage.getLikeCounts().entrySet().stream()
-                .sorted(Map.Entry.<Film, Integer>comparingByValue().reversed()
-                        .thenComparing(entry -> entry.getKey().getId()))
-                .limit(count)
-                .map(Map.Entry::getKey)
-                .toList();
+        return filmStorage.getPopular(count);
     }
 
     private void validateUserExists(int userId) {
