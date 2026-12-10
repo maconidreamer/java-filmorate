@@ -3,40 +3,40 @@ package ru.yandex.practicum.filmorate.controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
-import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.model.Genre;
 import ru.yandex.practicum.filmorate.model.Mpa;
-import ru.yandex.practicum.filmorate.storage.CatalogDbStorage;
+import ru.yandex.practicum.filmorate.service.GenreService;
+import ru.yandex.practicum.filmorate.service.MpaService;
 
 import java.util.List;
 
 @RestController
 public class CatalogController {
-    private final CatalogDbStorage catalogStorage;
+    private final GenreService genreService;
+    private final MpaService mpaService;
 
-    public CatalogController(CatalogDbStorage catalogStorage) {
-        this.catalogStorage = catalogStorage;
+    public CatalogController(GenreService genreService, MpaService mpaService) {
+        this.genreService = genreService;
+        this.mpaService = mpaService;
     }
 
     @GetMapping("/genres")
     public List<Genre> getGenres() {
-        return catalogStorage.getGenres();
+        return genreService.getGenres();
     }
 
     @GetMapping("/genres/{id}")
     public Genre getGenreById(@PathVariable("id") int id) {
-        return catalogStorage.getGenreById(id)
-                .orElseThrow(() -> new NotFoundException("Жанр с id=" + id + " не найден"));
+        return genreService.getGenreById(id);
     }
 
     @GetMapping("/mpa")
     public List<Mpa> getRatings() {
-        return catalogStorage.getRatings();
+        return mpaService.getRatings();
     }
 
     @GetMapping("/mpa/{id}")
     public Mpa getRatingById(@PathVariable("id") int id) {
-        return catalogStorage.getRatingById(id)
-                .orElseThrow(() -> new NotFoundException("Рейтинг MPA с id=" + id + " не найден"));
+        return mpaService.getRatingById(id);
     }
 }

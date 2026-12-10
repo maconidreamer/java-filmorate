@@ -1,6 +1,7 @@
 package ru.yandex.practicum.filmorate.storage.user;
 
 import org.springframework.stereotype.Component;
+import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.model.User;
 
 import java.util.HashMap;
@@ -63,6 +64,24 @@ public class InMemoryUserStorage implements UserStorage {
     @Override
     public synchronized List<User> getFriends(int id) {
         return friends.get(id).stream()
+                .map(users::get)
+                .toList();
+    }
+
+    @Override
+    public synchronized List<User> getCommonFriends(int id, int otherId) {
+        Set<Integer> friendIds = friends.get(id);
+        if (friendIds == null) {
+            throw new NotFoundException("Пользователь с id=" + id + " не найден");
+        }
+
+        Set<Integer> otherFriendIds = friends.get(otherId);
+        if (otherFriendIds == null) {
+            throw new NotFoundException("Пользователь с id=" + otherId + " не найден");
+        }
+
+        return friendIds.stream()
+                .filter(otherFriendIds::contains)
                 .map(users::get)
                 .toList();
     }

@@ -145,6 +145,23 @@ public class FilmDbStorage implements FilmStorage {
         return result;
     }
 
+    @Override
+    public List<Film> getPopular(int count) {
+        String sql = FILM_SELECT + """
+                JOIN (
+                    SELECT ranked.id AS film_id, COUNT(l.user_id) AS like_count
+                    FROM films ranked
+                    LEFT JOIN film_likes l ON l.film_id = ranked.id
+                    GROUP BY ranked.id
+                    ORDER BY like_count DESC, ranked.id
+                    LIMIT ?
+                ) popular ON popular.film_id = f.id
+                ORDER BY popular.like_count DESC, f.id, g.id
+                """;
+
+        return jdbcTemplate.query(sql, this::mapFilms, count);
+    }
+
     private List<Film> mapFilms(ResultSet resultSet) throws SQLException {
         Map<Integer, Film> films = new LinkedHashMap<>();
         while (resultSet.next()) {

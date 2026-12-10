@@ -12,6 +12,8 @@ import ru.yandex.practicum.filmorate.model.Mpa;
 import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.storage.film.FilmDbStorage;
 import ru.yandex.practicum.filmorate.storage.film.FilmStorage;
+import ru.yandex.practicum.filmorate.storage.genre.GenreDbStorage;
+import ru.yandex.practicum.filmorate.storage.mpa.MpaDbStorage;
 import ru.yandex.practicum.filmorate.storage.user.UserDbStorage;
 import ru.yandex.practicum.filmorate.storage.user.UserStorage;
 
@@ -27,17 +29,19 @@ import static org.assertj.core.api.Assertions.assertThat;
         replace = AutoConfigureTestDatabase.Replace.ANY,
         connection = EmbeddedDatabaseConnection.H2
 )
-@Import({UserDbStorage.class, FilmDbStorage.class, CatalogDbStorage.class})
+@Import({UserDbStorage.class, FilmDbStorage.class, GenreDbStorage.class, MpaDbStorage.class})
 class DbStorageTest {
     private final UserStorage users;
     private final FilmStorage films;
-    private final CatalogDbStorage catalog;
+    private final GenreDbStorage genres;
+    private final MpaDbStorage mpa;
 
     @Autowired
-    DbStorageTest(UserStorage users, FilmStorage films, CatalogDbStorage catalog) {
+    DbStorageTest(UserStorage users, FilmStorage films, GenreDbStorage genres, MpaDbStorage mpa) {
         this.users = users;
         this.films = films;
-        this.catalog = catalog;
+        this.genres = genres;
+        this.mpa = mpa;
     }
 
     @Test
@@ -136,17 +140,17 @@ class DbStorageTest {
 
     @Test
     void readsGenresAndRatingsFromSqlScripts() {
-        assertThat(catalog.getGenres()).extracting(Genre::id)
+        assertThat(genres.getGenres()).extracting(Genre::id)
                 .containsExactly(1, 2, 3, 4, 5, 6);
-        assertThat(catalog.getGenreById(1)).contains(new Genre(1, "Комедия"));
-        assertThat(catalog.getGenreById(999)).isEmpty();
+        assertThat(genres.getGenreById(1)).contains(new Genre(1, "Комедия"));
+        assertThat(genres.getGenreById(999)).isEmpty();
 
-        assertThat(catalog.getRatings()).containsExactly(
+        assertThat(mpa.getRatings()).containsExactly(
                 new Mpa(1, "G"), new Mpa(2, "PG"), new Mpa(3, "PG-13"),
                 new Mpa(4, "R"), new Mpa(5, "NC-17")
         );
-        assertThat(catalog.getRatingById(2)).contains(new Mpa(2, "PG"));
-        assertThat(catalog.getRatingById(999)).isEmpty();
+        assertThat(mpa.getRatingById(2)).contains(new Mpa(2, "PG"));
+        assertThat(mpa.getRatingById(999)).isEmpty();
     }
 
     private User createUser(String login) {

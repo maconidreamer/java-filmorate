@@ -11,6 +11,7 @@ import ru.yandex.practicum.filmorate.model.User;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -99,6 +100,47 @@ public class UserDbStorage implements UserStorage {
                 WHERE f.user_id = ?
                 ORDER BY u.id
                 """, this::mapUser, id);
+    }
+
+    @Override
+    public List<User> getCommonFriends(int id, int otherId) {
+        String sql = """
+                SELECT first_user.id AS first_user_id,
+                       other_user.id AS other_user_id,
+                       u.id, u.email, u.login, u.name, u.birthday
+                FROM (SELECT 1 AS anchor_id) anchor
+                LEFT JOIN users first_user ON first_user.id = ?
+                LEFT JOIN users other_user ON other_user.id = ?
+                LEFT JOIN (
+                    SELECT f1.friend_id
+                    FROM friendships f1
+                    JOIN friendships f2 ON f2.friend_id = f1.friend_id
+                    WHERE f1.user_id = ? AND f2.user_id = ?
+                ) common_friends ON 1 = 1
+                LEFT JOIN users u ON u.id = common_friends.friend_id
+                ORDER BY u.id
+                """;
+
+        return jdbcTemplate.query(sql, rows -> {
+            // Запрос возвращает строку даже при пустом списке общих друзей.
+            rows.next();
+
+            if (rows.getObject("first_user_id") == null) {
+                throw new NotFoundException("Пользователь с id=" + id + " не найден");
+            }
+            if (rows.getObject("other_user_id") == null) {
+                throw new NotFoundException("Пользователь с id=" + otherId + " не найден");
+            }
+
+            List<User> commonFriends = new ArrayList<>();
+            do {
+                if (rows.getObject("id") != null) {
+                    commonFriends.add(mapUser(rows, commonFriends.size()));
+                }
+            } while (rows.next());
+
+            return commonFriends;
+        }, id, otherId, id, otherId);
     }
 
     private User mapUser(ResultSet resultSet, int rowNumber) throws SQLException {
